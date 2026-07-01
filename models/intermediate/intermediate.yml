@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_order_revenue
+    description: Order-level revenue and payment reconciliation.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: net_order_amount
+        data_tests:
+          - not_null
+
+  - name: int_order_fulfillment
+    description: Order-level fulfillment lifecycle metrics.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null

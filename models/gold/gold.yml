@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer dimension for analytics.
+    columns:
+      - name: customer_key
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_products
+    description: Product dimension for analytics.
+    columns:
+      - name: product_key
+        data_tests:
+          - unique
+          - not_null
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_orders
+    description: Order fact table with revenue and fulfillment metrics.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_key
+        data_tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_key
+      - name: net_order_amount
+        data_tests:
+          - not_null
+
+  - name: fact_order_items
+    description: Order item fact table.
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: product_key
+        data_tests:
+          - relationships:
+              to: ref('dim_products')
+              field: product_key
+
+  - name: fact_payments
+    description: Payment fact table.
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_daily_sales
+    description: Daily sales KPI table by channel.
+    columns:
+      - name: order_date
+        data_tests:
+          - not_null
+      - name: channel
+        data_tests:
+          - not_null
+
+  - name: mart_customer_ltv
+    description: Customer lifetime value mart.
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_fulfillment_sla
+    description: Fulfillment SLA dashboard mart.
+    columns:
+      - name: order_date
+        data_tests:
+          - not_null

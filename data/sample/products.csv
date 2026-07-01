@@ -1,0 +1,6 @@
+product_id,sku,product_name,category,unit_price,active_flag,updated_at
+P001,RUN-SHOE-001,Road Running Shoe,Footwear,145.00,true,2026-06-10 10:00:00
+P002,GYM-BAG-002,Training Duffel Bag,Accessories,55.00,true,2026-06-10 10:00:00
+P003,PROT-003,Protein Shaker,Nutrition,12.00,true,2026-06-10 10:00:00
+P004,HRM-004,Heart Rate Monitor,Electronics,89.00,true,2026-06-10 10:00:00
+P005,SOCK-005,Performance Socks,Apparel,15.00,false,2026-06-10 10:00:00

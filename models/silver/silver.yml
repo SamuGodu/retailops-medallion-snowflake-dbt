@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned and deduplicated customer records.
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        data_tests:
+          - not_null
+      - name: customer_status
+        data_tests:
+          - accepted_values:
+              values: ['active', 'inactive', 'blocked']
+
+  - name: stg_products
+    description: Cleaned product catalog records.
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: unit_price
+        data_tests:
+          - not_null
+      - name: category
+        data_tests:
+          - not_null
+
+  - name: stg_orders
+    description: Cleaned order header records.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              values: ['created', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded']
+      - name: channel
+        data_tests:
+          - accepted_values:
+              values: ['web', 'mobile', 'marketplace']
+
+  - name: stg_order_items
+    description: Cleaned order item lines.
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+
+  - name: stg_payments
+    description: Cleaned payment records.
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              values: ['authorized', 'captured', 'failed', 'refunded']
+
+  - name: stg_shipments
+    description: Cleaned shipment records.
+    columns:
+      - name: shipment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: shipment_status
+        data_tests:
+          - accepted_values:
+              values: ['pending', 'shipped', 'delivered', 'lost', 'returned']

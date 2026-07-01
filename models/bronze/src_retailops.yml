@@ -1,0 +1,45 @@
+version: 2
+
+sources:
+  - name: retailops_raw
+    database: RETAILOPS_DB
+    schema: RAW
+    description: Raw operational extracts loaded into Snowflake using COPY INTO.
+    loaded_at_field: _loaded_at
+    tables:
+      - name: raw_customers
+        description: Raw CRM customer records.
+        columns:
+          - name: customer_id
+            data_tests:
+              - not_null
+      - name: raw_products
+        description: Raw product catalog records.
+        columns:
+          - name: product_id
+            data_tests:
+              - not_null
+      - name: raw_orders
+        description: Raw order headers.
+        columns:
+          - name: order_id
+            data_tests:
+              - not_null
+      - name: raw_order_items
+        description: Raw order line items.
+        columns:
+          - name: order_item_id
+            data_tests:
+              - not_null
+      - name: raw_payments
+        description: Raw payment processor events.
+        columns:
+          - name: payment_id
+            data_tests:
+              - not_null
+      - name: raw_shipments
+        description: Raw shipment provider events.
+        columns:
+          - name: shipment_id
+            data_tests:
+              - not_null

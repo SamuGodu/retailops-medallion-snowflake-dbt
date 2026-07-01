@@ -1,0 +1,7 @@
+customer_id,first_name,last_name,email,country,signup_date,customer_status,updated_at
+C001,Samuel,Zambrano,samuel@example.com,MX,2025-01-15,active,2026-06-20 08:00:00
+C002,Ana,Garcia,ana.garcia@example.com,MX,2025-02-10,active,2026-06-20 08:00:00
+C003,Luis,Martinez,luis.m@example.com,US,2025-03-05,inactive,2026-06-20 08:00:00
+C004,Maya,Lopez,maya.lopez@example.com,CA,2025-04-12,active,2026-06-20 08:00:00
+C005,Diego,Perez,diego.perez@example.com,MX,2025-05-22,blocked,2026-06-20 08:00:00
+C002,Ana,Garcia,ana.g@example.com,MX,2025-02-10,active,2026-06-25 09:30:00
