@@ -1,192 +1,315 @@
 # RetailOps Medallion Pipeline — Snowflake + dbt
 
-A concise portfolio-ready Data Engineering mock project that uses **Snowflake** as the warehouse and **dbt** for transformations, testing, documentation, and lineage.
+Portfolio Data Engineering project using **Snowflake** and **dbt Core** to build a Medallion Architecture pipeline for retail operations data.
 
-## Business scenario
-RetailOps is an online store. Raw files arrive daily from operational systems:
+The pipeline ingests raw CSV files into Snowflake, transforms them through Silver, Intermediate, and Gold dbt models, validates data quality with automated tests, and produces analytics-ready marts for sales, customer value, and fulfillment performance.
 
-- `customers.csv` from CRM
-- `products.csv` from catalog system
-- `orders.csv` from order management
-- `order_items.csv` from checkout
-- `payments.csv` from payment processor
-- `shipments.csv` from fulfillment provider
+---
 
-The goal is to create clean analytics models for revenue, customer lifetime value, and fulfillment SLA monitoring.
+## Business Scenario
+
+RetailOps is an online store receiving daily operational files from multiple systems.
+
+| File | Source System | Purpose |
+|---|---|---|
+| `customers.csv` | CRM | Customer profile data |
+| `products.csv` | Catalog | Product master data |
+| `orders.csv` | Order Management | Order headers |
+| `order_items.csv` | Checkout | Order line items |
+| `payments.csv` | Payment Processor | Payment transactions |
+| `shipments.csv` | Fulfillment Provider | Shipment tracking |
+
+The goal is to create reliable analytics models for:
+
+- Daily sales reporting
+- Customer lifetime value
+- Fulfillment SLA monitoring
+
+---
 
 ## Architecture
 
-```text
-Local CSV / Cloud Storage
-        |
-        v
-Snowflake Internal Stage
-        |
-        v
-BRONZE / RAW tables
-  - raw_customers
-  - raw_products
-  - raw_orders
-  - raw_order_items
-  - raw_payments
-  - raw_shipments
-        |
-        v
-SILVER / dbt staging models
-  - typed, cleaned, deduplicated records
-  - source metadata preserved
-  - business status normalization
-        |
-        v
-INTERMEDIATE / dbt business joins
-  - order revenue
-  - fulfillment performance
-        |
-        v
-GOLD / dbt marts
-  - dim_customers
-  - dim_products
-  - fact_orders
-  - fact_order_items
-  - mart_daily_sales
-  - mart_customer_ltv
-  - mart_fulfillment_sla
-```
+### Data Flow
 
-## Skills demonstrated
+    CSV Source Files
+          |
+          v
+    Snowflake Internal Stage
+          |
+          v
+    RAW Layer
+          |
+          v
+    SILVER Layer
+          |
+          v
+    INTERMEDIATE Layer
+          |
+          v
+    GOLD Layer
 
-- Snowflake database/schema/warehouse setup
-- Snowflake internal stage and `COPY INTO` ingestion
-- Bronze/Silver/Gold medallion architecture
-- dbt source definitions
-- dbt staging, intermediate, and mart models
-- dbt incremental model configuration
-- Custom schema generation so dbt builds directly into `SILVER`, `INTERMEDIATE`, `GOLD`, and `SNAPSHOTS`
-- dbt generic tests: `unique`, `not_null`, `relationships`, `accepted_values`
-- dbt singular tests for business rules
-- Snapshot example for slowly changing customer attributes
-- Data quality checks: duplicates, nulls, invalid statuses, orphan records, negative revenue
-- Analytics modeling: dimensions, facts, daily sales, customer LTV, SLA performance
-- CI/CD mockup with GitHub Actions
+### Layer Responsibilities
 
-## Tech stack
+| Layer | Purpose |
+|---|---|
+| RAW | Stores ingested source data with lineage metadata |
+| SILVER | Cleans, casts, standardizes, and deduplicates records |
+| INTERMEDIATE | Applies business logic and reusable transformations |
+| GOLD | Publishes facts, dimensions, and analytical marts |
+
+---
+
+## Tech Stack
 
 - Snowflake
 - dbt Core
 - dbt Snowflake adapter
 - SQL
+- Git / GitHub
 - GitHub Actions mock CI
 
-## Project structure
+---
 
-```text
-retailops_medallion_snowflake_dbt/
-├── data/sample/                  # mock CSV source files
-├── snowflake/                    # warehouse setup + ingestion scripts
-├── models/
-│   ├── bronze/                   # dbt sources over raw Snowflake tables
-│   ├── silver/                   # cleaned staging models
-│   ├── intermediate/             # business joins and calculations
-│   └── gold/                     # facts, dimensions, marts
-├── tests/                        # custom dbt singular tests
-├── macros/                       # reusable dbt SQL macros
-├── snapshots/                    # SCD snapshot example
-├── .github/workflows/            # mock CI pipeline
-├── dbt_project.yml
-├── packages.yml
-├── profiles.yml.example
-├── .env.example
-└── requirements.txt
-```
+## Skills Demonstrated
 
-## How to run
+- Snowflake warehouse, database, schema, role, and stage setup
+- Internal stage ingestion using `COPY INTO`
+- Medallion Architecture: RAW, SILVER, INTERMEDIATE, GOLD
+- dbt source definitions
+- dbt staging, intermediate, fact, dimension, and mart models
+- Incremental dbt model
+- dbt snapshots for customer history tracking
+- dbt generic tests: `unique`, `not_null`, `relationships`, `accepted_values`
+- Custom dbt singular tests for business rules
+- Data quality checks for duplicates, nulls, invalid statuses, orphan records, and revenue logic
+- Analytics modeling for sales, customer LTV, and fulfillment SLA tracking
+
+---
+
+## Project Structure
+
+    retailops-medallion-snowflake-dbt/
+    ├── data/sample/                  # Mock CSV source files
+    ├── snowflake/                    # Snowflake setup and ingestion scripts
+    ├── models/
+    │   ├── bronze/                   # dbt source definitions
+    │   ├── silver/                   # Clean staging models
+    │   ├── intermediate/             # Business logic models
+    │   └── gold/                     # Facts, dimensions, marts
+    ├── tests/                        # Custom dbt singular tests
+    ├── macros/                       # Reusable dbt macros
+    ├── snapshots/                    # Customer snapshot example
+    ├── docs/images/                  # Execution screenshots
+    ├── .github/workflows/            # Mock CI pipeline
+    ├── dbt_project.yml
+    ├── packages.yml
+    ├── profiles.yml.example
+    ├── .env.example
+    └── requirements.txt
+
+---
+
+## Data Model Outputs
+
+### Gold Dimensions
+
+| Model | Purpose |
+|---|---|
+| `dim_customers` | Customer dimension |
+| `dim_products` | Product dimension |
+
+### Gold Facts
+
+| Model | Purpose |
+|---|---|
+| `fact_orders` | Order-level fact table |
+| `fact_order_items` | Order line-item fact table |
+| `fact_payments` | Payment transaction fact table |
+
+### Gold Marts
+
+| Model | Purpose |
+|---|---|
+| `mart_daily_sales` | Daily sales reporting by date and channel |
+| `mart_customer_ltv` | Customer lifetime value analysis |
+| `mart_fulfillment_sla` | Fulfillment performance and SLA tracking |
+
+---
+
+## Execution Evidence
+
+### dbt Run
+
+The pipeline successfully built 16 dbt models:
+
+- 1 incremental model
+- 7 table models
+- 8 view models
+
+![dbt run success](docs/images/dbt_run_success.png)
+
+### dbt Tests
+
+The project passed 62 dbt tests covering:
+
+- Not-null checks
+- Unique key checks
+- Relationship checks
+- Accepted values
+- Custom business-rule validations
+
+![dbt test success](docs/images/dbt_test_success.png)
+
+### dbt Lineage
+
+The dbt documentation lineage graph shows the flow from raw Snowflake source tables into Silver staging models, Intermediate business logic, and Gold analytical marts.
+
+![dbt lineage](docs/images/dbt_lineage.png)
+
+### Snowflake Gold Layer
+
+The Gold schema contains the final dimensional and analytical models created by dbt.
+
+![Snowflake gold schema](docs/images/snowflake_gold_schema.png)
+
+### Gold Mart Previews
+
+Daily sales mart:
+
+![Daily sales preview](docs/images/mart_daily_sales_preview.png)
+
+Customer lifetime value mart:
+
+![Customer LTV preview](docs/images/mart_customer_ltv_preview.png)
+
+---
+
+## How to Run
 
 ### 1. Create Python environment
 
-```bash
-python -m venv .venv
-source .venv/bin/activate      # Mac/Linux
-# .venv\Scripts\activate       # Windows PowerShell
-pip install -r requirements.txt
-```
+Run:
 
-### 2. Configure dbt connection
+    python -m venv .venv
 
-Copy the sample profile:
+Windows PowerShell:
 
-```bash
-mkdir -p ~/.dbt
-cp profiles.yml.example ~/.dbt/profiles.yml
-```
+    .\.venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
 
-Then update the environment variables in `.env.example` or directly in your shell.
+Mac/Linux:
+
+    source .venv/bin/activate
+    pip install -r requirements.txt
+
+---
+
+### 2. Configure dbt profile
+
+Copy the example profile:
+
+    New-Item -ItemType Directory -Force -Path "$HOME\.dbt"
+    Copy-Item .\profiles.yml.example "$HOME\.dbt\profiles.yml" -Force
+
+Set the required Snowflake environment variables:
+
+    $env:SNOWFLAKE_ACCOUNT="your_account_identifier"
+    $env:SNOWFLAKE_USER="your_username"
+    $env:SNOWFLAKE_PASSWORD="your_password"
+    $env:SNOWFLAKE_ROLE="RETAILOPS_TRANSFORMER"
+    $env:SNOWFLAKE_WAREHOUSE="RETAILOPS_WH"
+    $env:SNOWFLAKE_DATABASE="RETAILOPS_DB"
+    $env:SNOWFLAKE_SCHEMA="RAW"
+
+---
 
 ### 3. Run Snowflake setup scripts
 
-Run these scripts in Snowflake Snowsight, in order:
+Run these scripts in Snowflake Snowsight:
 
-```text
-snowflake/00_admin_setup.sql
-snowflake/01_create_raw_tables.sql
-snowflake/02_create_stages_and_file_formats.sql
-```
+    snowflake/00_admin_setup.sql
+    snowflake/01_create_raw_tables.sql
+    snowflake/02_create_stages_and_file_formats.sql
 
-### 4. Upload mock data to Snowflake internal stage
+---
 
-From SnowSQL or Snowflake CLI, upload the sample CSVs:
+### 4. Upload source files
 
-```sql
-PUT file://data/sample/customers.csv    @RETAILOPS_DB.RAW.RETAILOPS_STAGE AUTO_COMPRESS=TRUE OVERWRITE=TRUE;
-PUT file://data/sample/products.csv     @RETAILOPS_DB.RAW.RETAILOPS_STAGE AUTO_COMPRESS=TRUE OVERWRITE=TRUE;
-PUT file://data/sample/orders.csv       @RETAILOPS_DB.RAW.RETAILOPS_STAGE AUTO_COMPRESS=TRUE OVERWRITE=TRUE;
-PUT file://data/sample/order_items.csv  @RETAILOPS_DB.RAW.RETAILOPS_STAGE AUTO_COMPRESS=TRUE OVERWRITE=TRUE;
-PUT file://data/sample/payments.csv     @RETAILOPS_DB.RAW.RETAILOPS_STAGE AUTO_COMPRESS=TRUE OVERWRITE=TRUE;
-PUT file://data/sample/shipments.csv    @RETAILOPS_DB.RAW.RETAILOPS_STAGE AUTO_COMPRESS=TRUE OVERWRITE=TRUE;
-```
+Upload the files from:
 
-Then run:
+    data/sample/
 
-```text
-snowflake/03_load_bronze_copy_into.sql
-snowflake/04_operational_checks.sql
-```
+Into the Snowflake stage:
 
-### 5. Run dbt
+    RETAILOPS_DB.RAW.RETAILOPS_STAGE
 
-```bash
-dbt debug
-dbt deps
-dbt run
-dbt test
-dbt docs generate
-dbt docs serve
-```
+Files:
 
-## Interview explanation
+    customers.csv
+    products.csv
+    orders.csv
+    order_items.csv
+    payments.csv
+    shipments.csv
 
-Use this explanation:
+Verify the stage contents:
 
-> I designed a mock RetailOps pipeline using Snowflake and dbt with a Medallion Architecture. The Bronze layer stores raw operational extracts with ingestion metadata. The Silver layer standardizes data types, removes duplicates, normalizes statuses, and preserves source lineage. The Gold layer creates dimensional models and business marts for revenue, customer LTV, and fulfillment SLA tracking. I used dbt tests for primary keys, relationships, accepted values, and custom business rules, so the pipeline is not just transforming data but validating reliability before analytics consumption.
+    USE ROLE RETAILOPS_TRANSFORMER;
+    USE WAREHOUSE RETAILOPS_WH;
+    USE DATABASE RETAILOPS_DB;
+    USE SCHEMA RAW;
 
-## What makes this stronger than a tutorial clone
+    LIST @retailops_stage;
 
-This is not just “load CSV and make charts.” It demonstrates actual Data Engineering thinking:
+---
 
-- You separate raw ingestion from business transformation.
-- You preserve source metadata for debugging.
-- You validate cardinality before joining facts.
-- You test referential integrity between orders, customers, items, payments, and shipments.
-- You build reusable marts that answer business questions.
-- You create a project structure that can later support orchestration, CI/CD, cloud storage, and production monitoring.
+### 5. Load RAW tables
 
-## Future improvements
+Run these scripts in Snowflake Snowsight:
 
-Add these only after the core project works:
+    snowflake/03_load_bronze_copy_into.sql
+    snowflake/04_operational_checks.sql
 
-1. Replace local files with AWS S3 external stage.
-2. Add Airflow DAG for ingestion + dbt execution.
-3. Add Snowpipe for continuous loading.
-4. Add Great Expectations or Elementary for observability.
-5. Add Tableau/Power BI dashboard over Gold marts.
-6. Add GitHub Actions that runs dbt tests on pull requests.
-7. Add incremental loading by `updated_at` watermark.
+---
+
+### 6. Run dbt
+
+    dbt debug
+    dbt deps
+    dbt run
+    dbt test
+    dbt snapshot
+    dbt docs generate
+    dbt docs serve
+
+---
+
+## Validation Results
+
+| Step | Result |
+|---|---|
+| Snowflake RAW load | Successful |
+| dbt run | 16 models built |
+| dbt test | 62 tests passed |
+| dbt snapshot | 1 snapshot created |
+| dbt docs | Generated and served locally |
+
+---
+
+## Interview Summary
+
+I built a Snowflake and dbt Medallion Architecture pipeline for retail operations data.
+
+The pipeline loads raw CSV files into Snowflake using an internal stage and `COPY INTO`. The RAW layer preserves source data and ingestion metadata. dbt then transforms the data into Silver staging models, Intermediate business logic models, and Gold analytics marts.
+
+The Gold layer supports daily sales reporting, customer lifetime value analysis, and fulfillment SLA tracking. The project includes 62 dbt tests covering primary keys, null checks, relationships, accepted values, and custom business-rule validations.
+
+---
+
+## Future Improvements
+
+- Replace local file uploads with AWS S3 external stage
+- Add Airflow orchestration
+- Add Snowpipe for continuous ingestion
+- Add Power BI or Tableau dashboard over Gold marts
+- Add production-grade CI/CD for dbt validation
